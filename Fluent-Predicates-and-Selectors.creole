@@ -1,0 +1,37 @@
+== Fluent Predicates ==
+In C#, we have lambda expressions to make functional libraries like LINQ more readable.  Unfortunately, in ActionScript 3.0, we do not have lambdas.  We are stuck with writing functions for everything that gets passed into ActionLinq.
+
+To make your ActionLinq queries a bit more expressive, you have "fluent predicates and selectors" available to you.  Lets just look at a simple example of querying data that is greater than 10:
+
+{{{
+#!actionscript
+var data = [8, 9, 10, 11, 12, 13]; 
+var greaterThan10:Array = data.where(function(element) { return element > 10})
+}}}
+
+This works fine and will return [11, 12, 13] as expected.  Getting items greater than a given size is relatively common, so we have created a fluent expression for you to use:
+
+{{{
+#!actionscript
+var greaterThan10:Array = data.where(element.isGreaterThan(10))
+}}}
+
+In other words, a handful of common predicates can be generated for you using this fluent interface: **isGreaterThan** | **isGreaterOrEqual** | **isLessThan** | **isLessOrEqual** | **isEqualTo**
+
+At this point, the list is small.  As we find this approach useful, we can find ourselves adding more and more predicate builders to the system.
+
+== Fluent Selectors ==
+We have also implemented a "method missing" approach to the global "element" object which will return a generated selector for you.  Lets say you want to pull the ages out of a set of people:
+
+{{{
+#!actionscript
+var data = [{name: "Brian", age: 33}, {name: "Maia", age: 4}, {name: "Eli", age: 0}];
+var ages:Array = data.select(function(element) { return element.age })
+}}}
+
+This simple selector can be generated for you in a fluent way:
+
+{{{
+#!actionscript
+var ages:Array = data.select(element.age)
+}}}
