@@ -1,0 +1,10 @@
+== Why Was FirstOrDefault Changed to firstOrNone? ==
+
+In LINQ, there are several methods such as **FirstOrDefault** or **LastOrDefault** which will return default values if a query returns nothing.  This can happen because the methods are implemented using generics so the type of the collection is known.  In ActionLinq, there are no generics (because ActionScript 3.0 does not support them) and the **IEnumerable**s are not typed.
+
+Because of this, **FirstOrDefault** doesn't make as much sense.  Instead, we borrow from common functional programming idioms and introduced an **Option** type to ActionLinq.  OptionTypes are objects where you can ask if they have data (some or none) and if they have data, you can get the value.  With this, the methods get named in ActionLinq to **firstOrNone**.  Here is an example of using it:
+{{{
+#!actionscript
+var query:Option = [1,2,4,5,6].firstOrNone(element.isGreaterThan(6));
+var answer:int = query.isNone ? 0 : query.value;
+}}}
