@@ -1,0 +1,53 @@
+== Deferred Execution ==
+
+Deferred execution is a programming practice where code is not executed immediately, but (usually) when it is needed.  One of the major behaviors of LINQ (therefore ActionLinq) is that queries on data are deferred until necessary.  There are several reasons for this, but it is a very common pattern in functional programming.
+
+To illustrate this, take an example.  We will have some data that we want to query and manipulate:
+{{{
+#!actionscript
+var data:Array = [1,2,3,4,5,6];
+}}}
+The query/translation we want to execute is to get the square of any values greater than four.  The query looks like this:
+{{{
+#!actionscript
+var query = data
+            .where(element.isGreaterThan(4))
+            .select(function(x) { return x * x });
+}}}
+Regardless of the size of the data, this query returns in constant time.  This is because it is only a query on the data.  It is not until something requests the results that the query is run:
+{{{
+#!actionscript
+for each(var item in query)
+    trace(item);
+}}}
+It is also important to note that you can execute the query more than once.  Immediately after running through the query with 'for each', you can call the sum() method which aggregates the data, which also requests results from the query:
+{{{
+#!actionscript
+var sum = query.sum();
+assertThat(sum, equalTo(25 + 36));
+}}}
+Another interesting thing to note is that the query re-executes each time on the same data set.  Because of this, you can manipulate the underlying data set and run through the query again to get different results:
+{{{
+#!actionscript
+data.push(7);
+			
+sum = query.sum();
+assertThat(sum, equalTo(25 + 36 + 49));
+}}}
+If you are following so far, you may have realized that this requires each item to go through the chain of queries only once.  In other words, there are no intermediate arrays to store the data.  Each time you ask for an item (in a 'for each' loop, for instance, it travels through all of the functions one by one.
+{{{
+#!actionscript
+var query2 = data
+             .where(element.isGreaterThan(1))
+             .where(element.isGreaterThan(2))
+             .where(element.isGreaterThan(3))
+             .where(element.isGreaterThan(4))
+             .where(element.isGreaterThan(5))
+             .where(element.isGreaterThan(6));
+}}}
+In the previous example, there are no intermediate buffers for the data to sit in.  There are no unnecessary copies of data.  Each item (assuming 1 through 7) will pass through each filter one by one.  Each item will get filtered out at a different level except for '7' which will make it out of the query.  Of course, 'query2' has not run yet.  If you need the results of a query right now, you can call toArray(), toList() or toArrayCollection() depending on the type of data you want.
+{{{
+#!actionscript
+var forceResults = query2.toArray();
+assertThat(forceResults, array(7));
+}}}
